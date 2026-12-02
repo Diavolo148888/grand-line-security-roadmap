@@ -5,7 +5,7 @@ zero to Security Engineer: **35 modules across 9 islands**, every one loaded wit
 real, community-proven learning resources (mostly free), a hands-on checkpoint,
 and a bounty to earn.
 
-**Live map:** https://mako.github.io/one-piece-security-roadmap/
+**Live map:** https://diavolo148888.github.io/grand-line-security-roadmap/
 
 ---
 
@@ -40,8 +40,8 @@ and a bounty to earn.
 ## Run it locally
 
 ```bash
-git clone git@github.com:mako/one-piece-security-roadmap.git
-cd one-piece-security-roadmap
+git clone git@github.com:Diavolo148888/grand-line-security-roadmap.git
+cd grand-line-security-roadmap
 python -m http.server 8000
 # open http://localhost:8000
 ```

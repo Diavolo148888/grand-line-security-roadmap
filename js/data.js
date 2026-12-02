@@ -8,7 +8,7 @@ window.ROADMAP = {
     title: "GRAND LINE",
     subtitle: "The Security Engineer's Roadmap",
     tagline: "35 modules across 9 islands — from your first Linux shell to running purple-team operations. Every resource below is real, mostly free, and battle-tested by the community.",
-    repo: "https://github.com/mako/one-piece-security-roadmap",
+    repo: "https://github.com/Diavolo148888/grand-line-security-roadmap",
     storeKey: "grandline-progress-v1"
   },
 
