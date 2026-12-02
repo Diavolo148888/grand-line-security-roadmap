@@ -30,6 +30,101 @@
     return d;
   }
 
+  /* ---------- ambient sea & sky effects ---------- */
+
+  var AMBIENT = {
+    'east-blue':     { clouds: 2, gulls: 2, glints: 4, foam: 3 },
+    'alabasta':      { clouds: 1, gulls: 1, glints: 3, sand: 6 },
+    'skypiea':       { clouds: 3, glints: 2, bubbles: 6 },
+    'water-seven':   { clouds: 2, gulls: 2, glints: 5, foam: 4 },
+    'thriller-bark': { fog: 2, wisps: 6 },
+    'marineford':    { clouds: 1, gulls: 1, glints: 3, embers: 6 },
+    'punk-hazard':   { glints: 2, embers: 6, snow: 7 },
+    'wano':          { clouds: 1, gulls: 1, glints: 3, petals: 8 },
+    'finale':        { sparks: 10 },
+    'hero':          { clouds: 1, gulls: 2 }
+  };
+
+  function rnd(min, max) { return min + Math.random() * (max - min); }
+
+  function ambSpan(cls, opts) {
+    var s = el('span', cls);
+    s.style.left = opts.x + '%';
+    s.style.top = opts.y + '%';
+    if (opts.w) s.style.width = opts.w + 'px';
+    if (opts.h) s.style.height = opts.h + 'px';
+    if (opts.dur) s.style.animationDuration = opts.dur + 's';
+    s.style.animationDelay = (opts.delay || 0) + 's';
+    if (opts.vars) for (var k in opts.vars) s.style.setProperty(k, opts.vars[k]);
+    return s;
+  }
+
+  function buildAmbient(sec, kind) {
+    var cfg = AMBIENT[kind];
+    if (!cfg) return;
+    var wrap = el('div', 'ambient');
+    wrap.setAttribute('aria-hidden', 'true');
+    var H = sec.offsetHeight || 900;
+    var i, s, dur;
+
+    for (i = 0; i < (cfg.clouds || 0); i++) {
+      dur = rnd(75, 140);
+      wrap.appendChild(ambSpan('amb-cloud', { x: -5, y: rnd(3, 30), w: rnd(90, 190), h: rnd(26, 46), dur: dur, delay: -rnd(0, dur) }));
+    }
+    for (i = 0; i < (cfg.gulls || 0); i++) {
+      dur = rnd(19, 34);
+      s = ambSpan('amb-gull', { x: -5, y: rnd(6, 26), dur: dur, delay: -rnd(0, dur) });
+      s.innerHTML = '<svg aria-hidden="true"><use href="#i-gull"/></svg>';
+      wrap.appendChild(s);
+    }
+    for (i = 0; i < (cfg.glints || 0); i++) {
+      dur = rnd(2.5, 5);
+      wrap.appendChild(ambSpan('amb-glint', { x: rnd(4, 92), y: rnd(60, 93), dur: dur, delay: -rnd(0, dur) }));
+    }
+    for (i = 0; i < (cfg.foam || 0); i++) {
+      dur = rnd(4, 8);
+      wrap.appendChild(ambSpan('amb-foam', { x: rnd(3, 92), y: rnd(80, 95), dur: dur, delay: -rnd(0, dur) }));
+    }
+    for (i = 0; i < (cfg.petals || 0); i++) {
+      dur = rnd(9, 17);
+      wrap.appendChild(ambSpan('amb-petal', { x: rnd(2, 96), y: 0, dur: dur, delay: -rnd(0, dur),
+        vars: { '--fall': (H * rnd(0.85, 1.05)) + 'px', '--sway': rnd(14, 40) + 'px' } }));
+    }
+    for (i = 0; i < (cfg.embers || 0); i++) {
+      dur = rnd(5, 10);
+      wrap.appendChild(ambSpan('amb-ember', { x: rnd(2, 96), y: rnd(48, 88), dur: dur, delay: -rnd(0, dur),
+        vars: { '--rise': -rnd(120, 220) + 'px' } }));
+    }
+    for (i = 0; i < (cfg.snow || 0); i++) {
+      dur = rnd(8, 15);
+      wrap.appendChild(ambSpan('amb-snow', { x: rnd(2, 96), y: 0, dur: dur, delay: -rnd(0, dur),
+        vars: { '--fall': (H * rnd(0.8, 1.05)) + 'px' } }));
+    }
+    for (i = 0; i < (cfg.wisps || 0); i++) {
+      dur = rnd(7, 13);
+      wrap.appendChild(ambSpan('amb-wisp', { x: rnd(3, 94), y: rnd(40, 88), dur: dur, delay: -rnd(0, dur),
+        vars: { '--rise': -rnd(110, 200) + 'px' } }));
+    }
+    for (i = 0; i < (cfg.fog || 0); i++) {
+      dur = rnd(26, 40);
+      wrap.appendChild(ambSpan('amb-fog', { x: rnd(-6, 55), y: rnd(30, 72), dur: dur, delay: -rnd(0, dur) }));
+    }
+    for (i = 0; i < (cfg.sand || 0); i++) {
+      dur = rnd(5, 11);
+      wrap.appendChild(ambSpan('amb-sand', { x: -2, y: rnd(58, 92), dur: dur, delay: -rnd(0, dur) }));
+    }
+    for (i = 0; i < (cfg.bubbles || 0); i++) {
+      dur = rnd(7, 14);
+      wrap.appendChild(ambSpan('amb-bubble', { x: rnd(4, 94), y: rnd(55, 92), dur: dur, delay: -rnd(0, dur),
+        vars: { '--rise': -rnd(160, 300) + 'px' } }));
+    }
+    for (i = 0; i < (cfg.sparks || 0); i++) {
+      dur = rnd(2.5, 6);
+      wrap.appendChild(ambSpan('amb-spark', { x: rnd(3, 94), y: rnd(8, 92), dur: dur, delay: -rnd(0, dur) }));
+    }
+    sec.appendChild(wrap);
+  }
+
   /* ---------- state ---------- */
 
   var storeKey = R.meta.storeKey;
@@ -178,6 +273,7 @@
 
     field.appendChild(shipEl);
     sec.appendChild(field);
+    buildAmbient(sec, isl.id);
     islandsRoot.appendChild(sec);
 
     /* finale separator for last island handled by finale's own styling */
@@ -307,6 +403,11 @@
     var elv = $('#bountyValue');
     if (instant) { shownBounty = target; elv.textContent = target.toLocaleString('en-US'); return; }
     var from = shownBounty, t0 = Date.now(), dur = 800;
+    var board = elv.parentElement;
+    if (board) {
+      board.classList.add('bump');
+      setTimeout(function () { board.classList.remove('bump'); }, 450);
+    }
     bountyTimer = setInterval(function () {
       var p = Math.min(1, (Date.now() - t0) / dur);
       var e = 1 - Math.pow(1 - p, 3);
@@ -359,11 +460,32 @@
   var activeId = null;
   var secObserver = new IntersectionObserver(function (entries) {
     entries.forEach(function (en) {
-      if (en.isIntersecting) { activeId = en.target.id; paintRail(); }
+      if (en.isIntersecting) { activeId = en.target.id; paintRail(); setTopbarAccent(accentFromActive()); }
     });
   }, { rootMargin: '-40% 0px -55% 0px' });
   R.islands.forEach(function (isl) { secObserver.observe(document.getElementById(isl.id)); });
   secObserver.observe(document.getElementById('finale'));
+
+  /* header accent follows the active island */
+  var GOLD_ACCENT = '#d9a441';
+  function accentFromActive() {
+    if (window.scrollY < 340) return GOLD_ACCENT;
+    if (activeId === 'finale' || !activeId) return GOLD_ACCENT;
+    var isl = R.islands.filter(function (x) { return x.id === activeId; })[0];
+    if (!isl) return GOLD_ACCENT;
+    return isl.dark ? isl.theme.accent2 : isl.theme.accent;
+  }
+  function setTopbarAccent(color) {
+    document.documentElement.style.setProperty('--topbar-accent', color);
+  }
+  var accTick = 0;
+  window.addEventListener('scroll', function () {
+    var now = Date.now();
+    if (now - accTick < 140) return;
+    accTick = now;
+    setTopbarAccent(accentFromActive());
+  }, { passive: true });
+  setTopbarAccent(GOLD_ACCENT);
 
   var revealObserver = new IntersectionObserver(function (entries) {
     entries.forEach(function (en) {
@@ -604,6 +726,9 @@
   }
 
   /* ---------- boot ---------- */
+
+  buildAmbient(document.querySelector('.hero'), 'hero');
+  buildAmbient(document.getElementById('finale'), 'finale');
 
   var resizeTimer = null;
   window.addEventListener('resize', function () {
